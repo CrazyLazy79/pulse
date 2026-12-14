@@ -84,6 +84,11 @@ packaging/android/build-apk.sh
 The build takes its own snapshot: `scripts/fetch-snapshot.mjs` starts Pulse on a
 spare port, reads the news, and stops it. No server needs to be running.
 
+`.github/workflows/apk-check.yml` does this build on each push to the default
+branch. It then takes the web files out of the finished APK, serves them and
+runs the same page check as the site. The job signs with a throwaway key, so its
+APK is a test build and never a release.
+
 The build needs the Android SDK at `$HOME/Android/Sdk` with platform 36
 and build-tools 36, plus Java 21, Node 18+ and `zip`.
 
