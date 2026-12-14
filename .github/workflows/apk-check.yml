@@ -1,0 +1,94 @@
+name: Check the Android package
+
+# The site checks its own page before it deploys. The APK had no such check, so
+# a broken web file could reach an installed app. This job builds the package,
+# takes its web files out of the finished APK, serves them and runs the same
+# page check. The CI signing key is throwaway; the release key never leaves the
+# maintainer's machine.
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apk-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    # Only the default branch, like the deploy.
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install the Android platform and build tools
+        run: |
+          sdkmanager="$(command -v sdkmanager || true)"
+          if [ -z "$sdkmanager" ]; then
+            sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          [ -x "$sdkmanager" ] || { echo "No sdkmanager on this runner" >&2; exit 1; }
+          yes | "$sdkmanager" --licenses >/dev/null 2>&1 || true
+          "$sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Make a throwaway signing key
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          pass="$(openssl rand -hex 16)"
+          keytool -genkeypair \
+            -keystore "$RUNNER_TEMP/keys/ci.p12" -storetype PKCS12 \
+            -alias ci -storepass "$pass" -keypass "$pass" \
+            -dname "CN=Pulse CI,O=Pulse,C=US" \
+            -keyalg RSA -keysize 2048 -validity 30 >/dev/null 2>&1
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=ci\nkeyPassword=%s\n' \
+            "$RUNNER_TEMP/keys/ci.p12" "$pass" "$pass" > "$RUNNER_TEMP/keys/keystore.properties"
+          chmod 600 "$RUNNER_TEMP/keys/ci.p12" "$RUNNER_TEMP/keys/keystore.properties"
+
+      - name: Build the APK
+        env:
+          PULSE_KEY_PROPERTIES: ${{ runner.temp }}/keys/keystore.properties
+        run: bash packaging/android/build-apk.sh
+
+      - name: Say what was built
+        run: |
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging dist/Pulse.apk | head -1
+          {
+            echo "### Android package"
+            echo
+            echo '```'
+            "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging dist/Pulse.apk | head -1
+            ls -l dist/Pulse.apk | awk '{print $5 " bytes"}'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check the page inside the APK
+        run: |
+          mkdir -p "$RUNNER_TEMP/app"
+          unzip -q dist/Pulse.apk 'assets/*' -d "$RUNNER_TEMP/app"
+          python3 -m http.server 8902 --bind 127.0.0.1 --directory "$RUNNER_TEMP/app/assets" &
+          server=$!
+          trap 'kill $server 2>/dev/null || true' EXIT
+          sleep 1
+          for try in 1 2 3; do
+            google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars \
+              --user-data-dir="$RUNNER_TEMP/chrome-$try" \
+              --virtual-time-budget=20000 --dump-dom http://127.0.0.1:8902/ \
+              > "$RUNNER_TEMP/page.html" 2>/dev/null || true
+            if node scripts/check-page.mjs "$RUNNER_TEMP/page.html"; then
+              echo "The page inside the APK passed the check." | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "Try $try failed. Trying again."
+          done
+          echo "The page inside the APK failed the check. Do not release this build." >&2
+          exit 1
