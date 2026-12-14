@@ -1,13 +1,14 @@
 name: Refresh the saved fallback snapshot
 
 # The static build publishes data/snapshot.json when the live fetch fails.
-# This job keeps that saved copy recent, so a bad fetch day still shows news
-# from the last week rather than a file from months ago.
+# This job keeps that saved copy recent, so a bad fetch day shows news from the
+# last month rather than a file from months ago.
+# It runs once a month, because each run adds a large file to the repository.
 
 on:
   schedule:
-    # Sunday, 04:40 UTC.
-    - cron: '40 4 * * 0'
+    # The first day of each month, 04:40 UTC.
+    - cron: '40 4 1 * *'
   workflow_dispatch:
 
 permissions:
