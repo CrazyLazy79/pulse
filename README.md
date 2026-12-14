@@ -230,6 +230,8 @@ public/manifest.webmanifest   installable-app metadata
 public/icon-*.png   install icons, rendered from assets/pulse.svg
 server.mjs          zero-dependency feed fetcher + RSS/Atom parser + static host
 data/               added feeds, thumbnails, archive and daily digests
+                    (git ignores the files the app rebuilds: archive.json,
+                    images.json, health-history.json and digests/)
 launch.sh           standalone launcher — start the server, open the browser
 install.sh          adds the app-menu / desktop shortcut
 assets/pulse.svg    app icon
