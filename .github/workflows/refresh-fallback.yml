@@ -1,0 +1,43 @@
+name: Refresh the saved fallback snapshot
+
+# The static build publishes data/snapshot.json when the live fetch fails.
+# This job keeps that saved copy recent, so a bad fetch day still shows news
+# from the last week rather than a file from months ago.
+
+on:
+  schedule:
+    # Sunday, 04:40 UTC.
+    - cron: '40 4 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-fallback
+
+jobs:
+  refresh:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Write a full snapshot over the saved copy
+        run: node scripts/fetch-snapshot.mjs data/snapshot.json --keep-previews
+
+      - name: Check that every outlet answered
+        run: node scripts/check-outlets.mjs data/snapshot.json
+
+      - name: Keep the new copy
+        run: |
+          if git diff --quiet -- data/snapshot.json; then
+            echo "The saved copy did not change."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/snapshot.json
+          git commit -m "Refresh the saved fallback snapshot [skip ci]"
+          git push

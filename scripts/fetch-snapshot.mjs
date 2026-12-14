@@ -1,5 +1,5 @@
 // Build a news snapshot for a static site or a package.
-// Usage: node scripts/fetch-snapshot.mjs <output-file>
+// Usage: node scripts/fetch-snapshot.mjs <output-file> [--keep-previews]
 // Starts Pulse on a spare port, reads fresh headlines, and writes:
 //   <output-file>        the grid data, without preview text
 //   pulse-previews.json  preview text by story id, fetched later by the page
@@ -96,6 +96,16 @@ async function main() {
     data = JSON.parse(readFileSync(FALLBACK, "utf8"));
     const problem = snapshotProblem(data);
     if (problem) throw new Error(`the saved copy is bad too: ${problem}`);
+  }
+
+  // --keep-previews keeps one self-contained file, for the saved fallback copy.
+  if (process.argv.includes("--keep-previews")) {
+    mkdirSync(dirname(output), { recursive: true });
+    writeFileSync(output, JSON.stringify(data));
+    const keepLine = `Snapshot: full copy with previews (${data.stories.length} stories, ${Math.round(JSON.stringify(data).length / 1024)} KB).`;
+    console.log(keepLine);
+    if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `**${keepLine}**\n`);
+    return;
   }
 
   // The first load only needs what a card shows. Preview text comes later.
