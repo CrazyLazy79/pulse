@@ -1704,7 +1704,9 @@ function renderModeNote() {
     const info = state.buildInfo || {};
     const origin = info.source === 'saved copy'
       ? 'Showing the last saved headlines, because the live fetch failed when this page was built.'
-      : 'Showing headlines from the live feeds.';
+      : info.source === 'live'
+        ? 'Showing headlines from the live feeds.'
+        : 'The source of these headlines is not known. They came with the page.';
     const when = info.fetchedAt ? ` Fetched ${timeAgo(info.fetchedAt)}.` : '';
     el.modeNote.innerHTML =
       `<strong>Static site.</strong> ${origin}${when} Live feeds and reader tools need the desktop app.`;
