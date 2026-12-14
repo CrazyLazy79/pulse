@@ -4,7 +4,9 @@
  * an online visit always gets fresh files.
  */
 
-const VERSION = 'pulse-v5';
+/* The build fills this in (scripts/stamp-sw.mjs), so each deploy gets a new cache
+ * name and the old cache is dropped. Do not type a version here by hand. */
+const VERSION = '__PULSE_VERSION__';
 const SHELL = [
   './',
   './index.html',

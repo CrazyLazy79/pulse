@@ -51,6 +51,10 @@ jobs:
           site="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/"
           node scripts/write-feed.mjs public/pulse-news.json public/feed.xml "$site"
 
+      # Each deploy gets its own cache name, so the old shell cache is dropped.
+      - name: Put the build version in the service worker
+        run: node scripts/stamp-sw.mjs public/sw.js public/build-info.json
+
       # A broken app.js would otherwise deploy silently. Chrome is on the runner.
       - name: Check the built page
         run: |
