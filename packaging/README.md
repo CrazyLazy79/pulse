@@ -17,6 +17,19 @@ deployment → Source** to **GitHub Actions**. The site appears at
 `https://<user>.github.io/<repo>/`. Live feeds, reader text and server tools
 need the desktop app.
 
+### Shorter address (free subdomain)
+
+`packaging/domain/pulse-news.is-a.dev.json` is a ready registration file for the
+free `pulse-news.is-a.dev` name. is-a.dev asks you to send the request yourself:
+
+1. Fork `is-a-dev/register` on GitHub.
+2. Copy the file to `domains/pulse-news.json` in your fork.
+3. Open a pull request. A volunteer reviews it.
+4. When it merges, set `pulse-news.is-a.dev` in **Settings → Pages** and tick
+   **Enforce HTTPS**.
+
+Do not set the domain in Pages before the DNS records work.
+
 ## Flatpak — full live app
 
 `dist/Pulse.flatpak` includes Node, the full server and a WebKit window.
