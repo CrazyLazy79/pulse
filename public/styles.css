@@ -925,6 +925,10 @@ main { position: relative; z-index: 1; }
   text-align: center;
 }
 .mode-note strong { color: var(--text-soft); }
+.mode-note .mode-line {
+  display: block;
+  margin-top: 6px;
+}
 .mode-note.is-old {
   border-style: solid;
   border-color: #f59e0b;

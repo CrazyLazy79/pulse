@@ -1714,10 +1714,15 @@ function renderModeNote() {
     const when = info.fetchedAt ? ` Fetched ${timeAgo(info.fetchedAt)}.` : '';
     const at = Date.parse(info.fetchedAt);
     const old = Number.isFinite(at) && Date.now() - at > STALE_AFTER_MS;
+    const sources = [...state.health.values()];
+    const failed = sources.filter((source) => source.ok === false).length;
+    const silent = sources.length && failed
+      ? `<span class="mode-line">${failed} of ${sources.length} outlets did not answer when this page was built.</span>`
+      : '';
     el.modeNote.innerHTML =
       `<strong>Static site.</strong> ${origin}${when}` +
       (old ? ` <strong>These headlines are more than ${STALE_AFTER_HOURS} hours old. The daily build may have stopped.</strong>` : '') +
-      ' Live feeds and reader tools need the desktop app.';
+      ` Live feeds and reader tools need the desktop app.${silent}`;
     el.modeNote.classList.toggle('is-old', old);
   } else {
     el.modeNote.hidden = true;
