@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pulse — Live Tech, Science, Gaming &amp; Entertainment News</title>
+<meta name="description" content="Pulse aggregates live headlines from the world's best tech, science, gaming, entertainment and world publications into one clean, fast feed." />
+<meta name="color-scheme" content="dark light" />
+<meta name="theme-color" content="#0a0c10" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Pulse" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23e11d2e'/%3E%3Cpath d='M7 17h4l2.5-6 4 12 3-8h4.5' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="./styles.css" />
+<script>
+  // Set the theme before first paint so there is no flash of the wrong palette.
+  try {
+    const saved = localStorage.getItem('pulse:theme');
+    const system = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    const hour = new Date().getHours();
+    const auto = hour >= 19 || hour < 7 ? 'dark' : 'light';
+    document.documentElement.dataset.theme = saved === 'light' || saved === 'dark' ? saved : saved === 'auto' ? auto : system;
+  } catch (_) { /* private mode */ }
+</script>
+</head>
+<body>
+  <a class="skip-link" href="#feed">Skip to stories</a>
+
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="./" aria-label="Pulse home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+            <path d="M4 17h5l3-8 5.5 15 3.5-9h6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-name">Pulse</span>
+        <span class="brand-meta">live wire</span>
+      </a>
+
+      <div class="search" role="search">
+        <svg class="search-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+          <path d="m16.2 16.2 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <input id="search" type="search" placeholder="Search stories, products, games…" autocomplete="off" aria-label="Search stories" />
+        <button id="searchClear" class="search-clear" type="button" aria-label="Clear search" hidden>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <kbd class="search-kbd" aria-hidden="true">/</kbd>
+      </div>
+
+      <div class="head-actions">
+        <button id="refresh" class="refresh-btn" type="button" title="Re-fetch every feed">
+          <svg class="refresh-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true">
+            <path d="M20 12a8 8 0 1 1-2.4-5.7" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+            <path d="M20.4 4.6v5h-5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="refresh-label">Refresh</span>
+        </button>
+        <div class="accent-wrap" id="accentWrap">
+          <button id="accentBtn" class="icon-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Choose accent colour" title="Accent colour">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="8.2" stroke="currentColor" stroke-width="1.9"/>
+              <circle cx="9" cy="10" r="1.3" fill="currentColor"/>
+              <circle cx="14.6" cy="9.2" r="1.3" fill="currentColor"/>
+              <circle cx="15" cy="14.6" r="1.3" fill="currentColor"/>
+            </svg>
+          </button>
+          <div id="accentMenu" class="accent-menu" hidden>
+            <span class="accent-label">Accent</span>
+            <div class="accent-swatches" id="accentSwatches"></div>
+          </div>
+        </div>
+        <button id="theme" class="icon-btn" type="button" aria-label="Toggle light and dark mode" title="Toggle theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="2"/>
+            <path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="catnav" aria-label="Categories">
+      <div class="wrap catnav-inner" id="categories" role="tablist"></div>
+      <div class="wrap subnav" id="subnav" role="tablist" aria-label="Subcategories" hidden></div>
+    </nav>
+  </header>
+
+  <main class="wrap" id="feed">
+    <div class="toolbar">
+      <div class="toolbar-left">
+      <div class="source-filter" id="sourceFilter">
+        <button id="sourceBtn" class="filter-btn" type="button" aria-haspopup="true" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true">
+            <path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <span id="sourceBtnLabel">All sources</span>
+          <svg class="chev" viewBox="0 0 24 24" width="14" height="14" fill="none" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div id="sourceMenu" class="source-menu" hidden>
+          <div class="source-menu-head">
+            <span>Filter by outlet</span>
+            <button id="sourceReset" class="link-btn" type="button">Reset</button>
+          </div>
+          <div id="sourceList" class="source-list"></div>
+          <div id="addFeed" class="add-feed needs-server" hidden>
+            <form id="addFeedForm">
+              <input id="feedUrl" type="url" placeholder="https://example.com/feed" aria-label="RSS feed address" required />
+              <div class="add-feed-row">
+                <input id="feedName" type="text" placeholder="Name" aria-label="Feed name" maxlength="60" />
+                <select id="feedCat" aria-label="Channel"></select>
+                <button type="submit">Add</button>
+              </div>
+              <p id="feedNote" class="add-feed-note"></p>
+            </form>
+          </div>
+          <div class="source-menu-foot">
+            <button id="addFeedToggle" class="link-btn needs-server" type="button">Add feed</button>
+            <button id="hideDead" class="link-btn" type="button">Hide dead outlets</button>
+            <button id="showHidden" class="link-btn" type="button" hidden>Show hidden</button>
+          </div>
+        </div>
+      </div>
+
+      <button id="savedBtn" class="filter-btn tool-btn" type="button" aria-pressed="false" title="Stories you saved on this device">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true">
+          <path d="M12 3.8 14.6 9l5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.8 1-5.8L3.6 9.8 9.4 9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        </svg>
+        <span>Saved</span>
+        <span class="tool-count" id="savedCount" hidden>0</span>
+      </button>
+
+      <div class="watch" id="watchWrap">
+        <button id="watchBtn" class="filter-btn tool-btn" type="button" aria-haspopup="true" aria-expanded="false" title="Follow words and see only those stories">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true">
+            <path d="M2.8 12S6.5 5.8 12 5.8 21.2 12 21.2 12 17.5 18.2 12 18.2 2.8 12 2.8 12Z" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="12" cy="12" r="2.8" stroke="currentColor" stroke-width="1.8"/>
+          </svg>
+          <span>Watching</span>
+          <span class="tool-count" id="watchCount" hidden>0</span>
+        </button>
+        <div id="watchMenu" class="source-menu watch-menu" hidden>
+          <div class="source-menu-head">
+            <span>Follow words</span>
+            <button id="watchClear" class="link-btn" type="button">Clear</button>
+          </div>
+          <form id="watchForm" class="watch-form">
+            <input id="watchInput" type="text" placeholder="Zelda, Mars, election…" aria-label="Word or phrase to follow" autocomplete="off" maxlength="40" />
+            <button class="watch-add" type="submit">Add</button>
+          </form>
+          <div id="watchList" class="watch-list"></div>
+          <label class="watch-only">
+            <input type="checkbox" id="watchOnly" />
+            <span>Show only followed stories</span>
+          </label>
+          <form id="muteForm" class="watch-form mute-form">
+            <input id="muteInput" type="text" placeholder="Mute a word…" aria-label="Word to hide" autocomplete="off" maxlength="40" />
+            <button class="watch-add" type="submit">Mute</button>
+          </form>
+          <div id="muteList" class="watch-list"></div>
+          <button id="alertBtn" class="watch-only alert-btn needs-server" type="button">Turn on alerts</button>
+          <div class="quiet-row needs-server">
+            <label class="watch-only quiet-toggle">
+              <input type="checkbox" id="quietOn" />
+              <span>Quiet hours</span>
+            </label>
+            <input id="quietFrom" type="number" min="0" max="23" value="22" aria-label="Quiet hours start" />
+            <span class="quiet-dash">to</span>
+            <input id="quietTo" type="number" min="0" max="23" value="7" aria-label="Quiet hours end" />
+          </div>
+          <div class="quiet-row needs-server">
+            <label class="watch-only quiet-toggle">
+              <input type="checkbox" id="digestOn" />
+              <span>Daily digest</span>
+            </label>
+            <input id="digestHour" type="number" min="0" max="23" value="8" aria-label="Daily digest hour" />
+          </div>
+          <p class="watch-hint needs-server">A “Following” tag marks matching cards. Desktop alerts keep working when this tab is closed.</p>
+        </div>
+      </div>
+
+      <button id="blindspotBtn" class="filter-btn tool-btn" type="button" aria-pressed="false" title="Stories that outlets on only one side are covering">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true">
+          <path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M12 5v14" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2 3"/>
+        </svg>
+        <span>Blindspots</span>
+        <span class="tool-count" id="blindspotCount" hidden>0</span>
+      </button>
+      </div>
+
+      <div class="toolbar-right">
+        <p class="status" id="status">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="statusText">Connecting to the wire…</span>
+        </p>
+        <button id="healthBadge" class="link-btn health-badge" type="button" hidden>Feeds OK</button>
+        <button id="markReadBtn" class="link-btn mark-read" type="button" title="Mark every story in this view as read">Mark read</button>
+        <label class="sortwrap">
+          <span>Sort</span>
+          <select id="sort">
+            <option value="recent">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="coverage">Most covered</option>
+            <option value="forYou">For you</option>
+          </select>
+        </label>
+        <button id="viewBtn" class="icon-btn view-btn" type="button" aria-pressed="false" title="Switch between cards and a compact list" aria-label="Toggle compact list">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="folderBar" class="folder-bar" hidden>
+      <span class="trending-label">Folders</span>
+      <div id="folderChips" class="trending-list"></div>
+      <button id="folderNew" class="link-btn" type="button">New folder</button>
+    </div>
+
+    <div id="trending" class="trending" hidden>
+      <span class="trending-label">Trending</span>
+      <div id="trendingList" class="trending-list"></div>
+    </div>
+
+    <section id="grid" class="grid" aria-label="News stories"></section>
+    <div id="gridEnd" class="grid-end" aria-hidden="true"></div>
+
+    <div id="empty" class="empty" hidden>
+      <div class="empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none">
+          <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/>
+          <path d="m16.2 16.2 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h2>No stories match that search</h2>
+      <p>Try a broader keyword, another category, or clear the outlet filter.</p>
+      <button id="clearFilters" class="ghost-btn" type="button">Clear all filters</button>
+    </div>
+
+    <div class="load-more-wrap">
+      <button id="loadMore" class="load-more" type="button" hidden>Load more stories</button>
+    </div>
+
+    <div id="modeNote" class="mode-note" hidden></div>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap foot-inner">
+      <p><strong>Pulse</strong> — headlines pulled live from publisher RSS feeds. Every card links straight to the original story.</p>
+      <p class="foot-sources" id="footSources"></p>
+      <p class="foot-tools">
+        <button id="digestBtn" class="foot-link needs-server" type="button">Today’s digest</button>
+        <button id="listenDigestBtn" class="foot-link" type="button">Listen to digest</button>
+        <button id="exportBtn" class="foot-link" type="button">Export saved</button>
+        <button id="archiveBtn" class="foot-link needs-server" type="button">Past month</button>
+        <button id="archiveSearch" class="foot-link needs-server" type="button">Search archive</button>
+        <button id="catchUpBtn" class="foot-link" type="button">Catch me up</button>
+        <button id="read10Btn" class="foot-link" type="button">Read 10 min</button>
+        <button id="read20Btn" class="foot-link" type="button">Read 20 min</button>
+        <button id="trackingBtn" class="foot-link" type="button">Tracking</button>
+        <button id="savedDigestBtn" class="foot-link" type="button">Saved PDF</button>
+        <button id="statsBtn" class="foot-link" type="button">Reading stats</button>
+        <button id="topicsBtn" class="foot-link" type="button">Topics</button>
+        <button id="quotesBtn" class="foot-link" type="button">Quotes</button>
+        <button id="opmlBtn" class="foot-link" type="button">Export OPML</button>
+        <button id="storageBtn" class="foot-link needs-server" type="button">Storage</button>
+        <button id="chartBtn" class="foot-link" type="button">Coverage this week</button>
+        <button id="syncBtn" class="foot-link" type="button">Sync devices</button>
+        <button id="helpBtn" class="foot-link" type="button">Shortcuts</button>
+      </p>
+    </div>
+  </footer>
+
+  <dialog id="storyDialog" class="story-dialog" aria-labelledby="dialogTitle">
+    <div class="dialog-head">
+      <div class="dialog-heading">
+        <p class="dialog-kicker" id="dialogKicker">Coverage</p>
+        <h2 id="dialogTitle">Story</h2>
+      </div>
+      <button id="dialogClose" class="icon-btn" type="button" aria-label="Close coverage panel">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <div class="dialog-lean" id="dialogLean"></div>
+    <div class="dialog-digest" id="dialogDigest"></div>
+    <div class="dialog-tools">
+      <button id="timelineToggle" class="link-btn" type="button" aria-pressed="false">First reported</button>
+      <button id="listenBtn" class="link-btn" type="button" aria-pressed="false">Listen</button>
+      <button id="readBtn" class="link-btn needs-server" type="button">Read here</button>
+      <button id="readerSmall" class="link-btn needs-server" type="button" aria-label="Smaller reader text">A−</button>
+      <button id="readerBig" class="link-btn needs-server" type="button" aria-label="Larger reader text">A+</button>
+      <button id="saveQuoteBtn" class="link-btn needs-server" type="button">Save quote</button>
+      <button id="checkClaimBtn" class="link-btn needs-server" type="button">Check claim</button>
+      <button id="compareToggle" class="link-btn" type="button" aria-pressed="false">Compare</button>
+      <span class="dialog-note" id="timelineNote"></span>
+    </div>
+    <div id="dialogReader" class="dialog-reader" hidden></div>
+    <ul class="dialog-list" id="dialogList"></ul>
+    <div class="dialog-actions">
+      <button id="trackBtn" class="ghost-btn" type="button" aria-pressed="false">Track this story</button>
+      <button id="shareImageBtn" class="ghost-btn" type="button">Share image</button>
+    </div>
+  </dialog>
+
+  <dialog id="helpDialog" class="story-dialog help-dialog" aria-labelledby="helpTitle">
+    <div class="dialog-head">
+      <div class="dialog-heading">
+        <p class="dialog-kicker">Keyboard</p>
+        <h2 id="helpTitle">Shortcuts</h2>
+      </div>
+      <button id="helpClose" class="icon-btn" type="button" aria-label="Close shortcuts">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <dl class="help-list">
+      <div><dt><kbd>j</kbd> / <kbd>k</kbd></dt><dd>Next or previous story</dd></div>
+      <div><dt><kbd>Enter</kbd></dt><dd>Open the focused story</dd></div>
+      <div><dt><kbd>s</kbd></dt><dd>Save or unsave the focused story</dd></div>
+      <div><dt><kbd>c</kbd></dt><dd>Open its coverage panel</dd></div>
+      <div class="needs-server"><dt><kbd>r</kbd></dt><dd>Read the focused story here</dd></div>
+      <div><dt><kbd>/</kbd></dt><dd>Search</dd></div>
+      <div><dt>source:</dt><dd>Filter search by outlet. Also try before:, after: and saved:yes</dd></div>
+      <div><dt><kbd>Ctrl</kbd> + <kbd>K</kbd></dt><dd>Open the command palette</dd></div>
+      <div><dt><kbd>?</kbd></dt><dd>This list</dd></div>
+      <div><dt><kbd>Esc</kbd></dt><dd>Close panels and clear search</dd></div>
+    </dl>
+  </dialog>
+
+  <dialog id="chartDialog" class="story-dialog" aria-labelledby="chartTitle">
+    <div class="dialog-head">
+      <div class="dialog-heading">
+        <p class="dialog-kicker">Last seven days</p>
+        <h2 id="chartTitle">Which outlets covered the most</h2>
+      </div>
+      <button id="chartClose" class="icon-btn" type="button" aria-label="Close coverage chart">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <div id="chartBody" class="chart-body"></div>
+  </dialog>
+
+  <dialog id="outletDialog" class="story-dialog" aria-labelledby="outletTitle">
+    <div class="dialog-head">
+      <div class="dialog-heading">
+        <p class="dialog-kicker" id="outletKicker">Outlet</p>
+        <h2 id="outletTitle">Outlet</h2>
+      </div>
+      <button id="outletClose" class="icon-btn" type="button" aria-label="Close outlet panel">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <div class="dialog-lean" id="outletMeta"></div>
+    <ul class="dialog-list" id="outletList"></ul>
+    <div class="dialog-actions">
+      <button id="outletFilter" class="ghost-btn" type="button">Show only this outlet</button>
+      <button id="outletFollow" class="ghost-btn" type="button" aria-pressed="false">Follow this outlet</button>
+      <button id="outletRemove" class="ghost-btn danger" type="button" hidden>Remove this feed</button>
+    </div>
+  </dialog>
+
+  <dialog id="syncDialog" class="story-dialog sync-dialog" aria-labelledby="syncTitle">
+    <div class="dialog-head">
+      <div class="dialog-heading">
+        <p class="dialog-kicker">Your device</p>
+        <h2 id="syncTitle">Move saved stories to another device</h2>
+      </div>
+      <button id="syncClose" class="icon-btn" type="button" aria-label="Close sync panel">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <div class="sync-body">
+      <p class="sync-hint">Make a code here, then paste it into Pulse on the other device. Nothing leaves your computers.</p>
+      <textarea id="syncCode" class="sync-code" spellcheck="false" placeholder="Your sync code appears here"></textarea>
+      <div class="dialog-actions">
+        <button id="syncCreate" class="ghost-btn" type="button">Make code</button>
+        <button id="syncCopy" class="ghost-btn" type="button">Copy</button>
+        <button id="syncApply" class="ghost-btn" type="button">Apply code</button>
+      </div>
+      <p id="syncNote" class="add-feed-note"></p>
+    </div>
+  </dialog>
+
+  <dialog id="channelDialog" class="story-dialog" aria-labelledby="channelTitle">
+    <div class="dialog-head">
+      <div class="dialog-heading">
+        <p class="dialog-kicker">Your tabs</p>
+        <h2 id="channelTitle">Make a channel</h2>
+      </div>
+      <button id="channelClose" class="icon-btn" type="button" aria-label="Close channels">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <div class="sync-body">
+      <form id="channelForm" class="channel-form">
+        <input id="channelName" type="text" placeholder="Name, e.g. Space" aria-label="Channel name" maxlength="24" required />
+        <input id="channelTerms" type="text" placeholder="Words, comma separated" aria-label="Words in this channel" maxlength="120" required />
+        <button class="watch-add" type="submit">Add channel</button>
+      </form>
+      <div id="channelList" class="watch-list"></div>
+      <p class="watch-hint">A story joins when its headline or summary has any of those words.</p>
+    </div>
+  </dialog>
+
+  <dialog id="folderDialog" class="story-dialog" aria-labelledby="folderTitle">
+    <div class="dialog-head">
+      <div class="dialog-heading">
+        <p class="dialog-kicker">Saved stories</p>
+        <h2 id="folderTitle">Folders</h2>
+      </div>
+      <button id="folderClose" class="icon-btn" type="button" aria-label="Close folders">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <div class="sync-body">
+      <form id="folderForm" class="channel-form">
+        <input id="folderName" type="text" placeholder="Folder name" aria-label="Folder name" maxlength="24" required />
+        <input id="folderTerms" type="text" placeholder="Auto-file words (optional)" aria-label="Words that auto-file a saved story" maxlength="60" />
+        <button class="watch-add" type="submit">Add folder</button>
+      </form>
+      <div id="folderList" class="watch-list"></div>
+      <p class="watch-hint">Choose a folder on any saved card, then filter the Saved view by it.</p>
+    </div>
+  </dialog>
+
+  <dialog id="catchUpDialog" class="story-dialog" aria-labelledby="catchUpTitle">
+    <div class="dialog-head">
+      <div class="dialog-heading">
+        <p class="dialog-kicker">Five stories</p>
+        <h2 id="catchUpTitle">Catch me up</h2>
+      </div>
+      <button id="catchUpClose" class="icon-btn" type="button" aria-label="Close catch up">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <p class="dialog-note" id="catchUpNote"></p>
+    <ul class="dialog-list" id="catchUpList"></ul>
+  </dialog>
+
+  <dialog id="queueDialog" class="story-dialog" aria-labelledby="queueTitle">
+    <div class="dialog-head">
+      <div class="dialog-heading">
+        <p class="dialog-kicker">Time budget</p>
+        <h2 id="queueTitle">A short read</h2>
+      </div>
+      <button id="queueClose" class="icon-btn" type="button" aria-label="Close reading queue">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <p class="dialog-note" id="queueNote"></p>
+    <ul class="dialog-list" id="queueList"></ul>
+    <p class="watch-hint">Pulse picks unread stories from the current view. Each link opens the original.</p>
+  </dialog>
+
+  <dialog id="healthDialog" class="story-dialog" aria-labelledby="healthTitle">
+    <div class="dialog-head">
+      <div class="dialog-heading">
+        <p class="dialog-kicker">Feed health</p>
+        <h2 id="healthTitle">Source status</h2>
+      </div>
+      <button id="healthClose" class="icon-btn" type="button" aria-label="Close feed health">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <p class="dialog-note" id="healthNote"></p>
+    <div id="healthList" class="tracking-list"></div>
+    <button id="healthRetry" class="ghost-btn" type="button">Retry feeds now</button>
+  </dialog>
+
+  <dialog id="trackingDialog" class="story-dialog" aria-labelledby="trackingTitle">
+    <div class="dialog-head">
+      <div class="dialog-heading">
+        <p class="dialog-kicker">Follow-ups</p>
+        <h2 id="trackingTitle">Stories you track</h2>
+      </div>
+      <button id="trackingClose" class="icon-btn" type="button" aria-label="Close tracking">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <div id="trackingList" class="tracking-list"></div>
+    <p class="watch-hint">Pulse compares the outlet count with the day you started tracking.</p>
+  </dialog>
+
+  <dialog id="statsDialog" class="story-dialog" aria-labelledby="statsTitle">
+    <div class="dialog-head">
+      <div class="dialog-heading">
+        <p class="dialog-kicker">Last 12 weeks</p>
+        <h2 id="statsTitle">Your reading</h2>
+      </div>
+      <button id="statsClose" class="icon-btn" type="button" aria-label="Close reading stats">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <p class="dialog-note" id="statsSummary"></p>
+    <div id="statsHeatmap" class="heatmap" aria-label="Reading days"></div>
+  </dialog>
+
+  <dialog id="paletteDialog" class="story-dialog palette-dialog" aria-label="Command palette">
+    <input id="paletteInput" class="palette-input" type="text" placeholder="Type a channel or action…" autocomplete="off" />
+    <div id="paletteList" class="palette-list" role="listbox"></div>
+  </dialog>
+
+  <dialog id="topicsDialog" class="story-dialog" aria-labelledby="topicsTitle">
+    <div class="dialog-head">
+      <div class="dialog-heading">
+        <p class="dialog-kicker">Followed words</p>
+        <h2 id="topicsTitle">Topics</h2>
+      </div>
+      <button id="topicsClose" class="icon-btn" type="button" aria-label="Close topics">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <div id="topicWords" class="watch-list"></div>
+    <p class="dialog-note" id="topicNote"></p>
+    <ul class="dialog-list" id="topicList"></ul>
+  </dialog>
+
+  <dialog id="quotesDialog" class="story-dialog" aria-labelledby="quotesTitle">
+    <div class="dialog-head">
+      <div class="dialog-heading">
+        <p class="dialog-kicker">Saved passages</p>
+        <h2 id="quotesTitle">Quotes</h2>
+      </div>
+      <button id="quotesClose" class="icon-btn" type="button" aria-label="Close quotes">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <div id="quotesList" class="tracking-list"></div>
+    <p class="watch-hint needs-server">Select text in the reader, then choose “Save quote”.</p>
+  </dialog>
+
+  <dialog id="storageDialog" class="story-dialog" aria-labelledby="storageTitle">
+    <div class="dialog-head">
+      <div class="dialog-heading">
+        <p class="dialog-kicker">This device</p>
+        <h2 id="storageTitle">Storage</h2>
+      </div>
+      <button id="storageClose" class="icon-btn" type="button" aria-label="Close storage">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <div id="storageBody" class="storage-body"></div>
+    <div class="dialog-actions">
+      <button id="clearReaderCache" class="ghost-btn" type="button">Clear reader cache</button>
+    </div>
+  </dialog>
+
+  <dialog id="factDialog" class="story-dialog" aria-labelledby="factTitle">
+    <div class="dialog-head">
+      <div class="dialog-heading">
+        <p class="dialog-kicker">Fact check</p>
+        <h2 id="factTitle">What can we check?</h2>
+      </div>
+      <button id="factClose" class="icon-btn" type="button" aria-label="Close fact check">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <div id="factBody"></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

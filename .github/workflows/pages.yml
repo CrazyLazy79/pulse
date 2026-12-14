@@ -1,0 +1,46 @@
+name: Deploy Pulse to GitHub Pages
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+
+jobs:
+  deploy:
+    # Deploy the default branch only, whatever its name is.
+    if: github.ref_name == github.event.repository.default_branch
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Add a news snapshot
+        run: |
+          PULSE_DATA_DIR="$RUNNER_TEMP/pulse-data" PORT=8790 node server.mjs &
+          server=$!
+          curl -fsS --max-time 300 --retry 5 --retry-delay 2 --retry-all-errors \
+            "http://127.0.0.1:8790/api/news?refresh=1" -o "$RUNNER_TEMP/pulse-news.json" || true
+          kill "$server" || true
+          if node scripts/check-snapshot.mjs "$RUNNER_TEMP/pulse-news.json"; then
+            cp "$RUNNER_TEMP/pulse-news.json" public/pulse-news.json
+            echo "Snapshot: fresh headlines."
+          else
+            cp data/snapshot.json public/pulse-news.json
+            echo "Snapshot: committed headlines, because the live fetch failed."
+          fi
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Pulse News
+GenericName=News Reader
+Comment=Live headlines from 74 publishers, grouped by story coverage
+Exec=pulse
+Icon=news.pulse.Pulse
+Terminal=false
+Categories=Network;News;Feed;
+Keywords=news;rss;headlines;aggregator;
+StartupNotify=true
+StartupWMClass=Pulse News

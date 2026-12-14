@@ -1,0 +1,11 @@
+# Build output
+build/
+
+# Local run files
+.run/
+
+# Node modules, if added later
+node_modules/
+
+# Files made by the Pages workflow and local tests
+public/pulse-news.json
