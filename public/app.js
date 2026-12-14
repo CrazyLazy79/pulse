@@ -830,6 +830,75 @@ async function loadPreviews() {
   }
 }
 
+/* The APK ships a frozen snapshot. When it has a network, it takes the copy that
+ * the static site publishes, so an installed app shows today's headlines. */
+const PUBLISHED_NEWS = 'https://lniffen79.github.io/pulse/pulse-news.json';
+const PUBLISHED_PREVIEWS = 'https://lniffen79.github.io/pulse/pulse-previews.json';
+const SITE_COPY_KEY = 'pulse:site-copy';
+
+/* True in the packaged app only: it serves its files from a local address and has no feeds. */
+function isPackagedApp() {
+  return state.mode === 'snapshot' && /^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname);
+}
+
+function readSiteCopy() {
+  try {
+    const copy = JSON.parse(localStorage.getItem(SITE_COPY_KEY) || 'null');
+    return copy && Array.isArray(copy.stories) && copy.stories.length ? copy : null;
+  } catch (error) {
+    return null;
+  }
+}
+
+function saveSiteCopy(copy) {
+  try {
+    localStorage.setItem(SITE_COPY_KEY, JSON.stringify(copy));
+  } catch (error) {
+    /* The grid is too big for storage with the preview text; the stories still help. */
+    try {
+      localStorage.setItem(SITE_COPY_KEY, JSON.stringify({ ...copy, previews: {} }));
+    } catch (second) {
+      /* Private mode or no room. The app keeps the copy it shipped with. */
+    }
+  }
+}
+
+/* Put a downloaded copy on screen in place of the one that came in the package. */
+function applySiteCopy(copy) {
+  const previews = copy.previews || {};
+  const stories = copy.stories.map((story) =>
+    (story.preview || !previews[story.id] ? story : { ...story, preview: previews[story.id] })
+  );
+  applyPayload({ ...copy, stories });
+  /* The note reads the age from build-info; the copy is newer than the package. */
+  state.buildInfo = { ...(state.buildInfo || {}), fetchedAt: copy.fetchedAt };
+  state.fromSite = copy.fetchedAt;
+}
+
+/* Take the published snapshots when they are newer than the news on screen. */
+async function refreshFromSite() {
+  try {
+    const response = await fetch(PUBLISHED_NEWS, { cache: 'no-store' });
+    if (!response.ok) return;
+    const data = await response.json();
+    const stamp = Date.parse(data.fetchedAt);
+    if (!Number.isFinite(stamp) || stamp <= Date.parse(state.fetchedAt)) return;
+    if (!Array.isArray(data.stories) || !data.stories.length) return;
+    const previews = await fetch(PUBLISHED_PREVIEWS, { cache: 'no-store' })
+      .then((answer) => (answer.ok ? answer.json() : {}))
+      .catch(() => ({}));
+    const copy = { fetchedAt: data.fetchedAt, sources: data.sources, stories: data.stories, previews };
+    saveSiteCopy(copy);
+    applySiteCopy(copy);
+    state.limit = PAGE_SIZE;
+    render({ animate: true });
+    renderHealth();
+    showToast(`New headlines — ${data.stories.length.toLocaleString()} stories from the published site`);
+  } catch (error) {
+    /* No network, or the site is down: the app keeps the copy it has. */
+  }
+}
+
 /* build-info.json says if the build used live headlines or the saved copy. */
 async function readBuildInfo() {
   try {
@@ -862,8 +931,15 @@ async function load({ force = false } = {}) {
       applyPayload(await fetchPayload('./pulse-news.json'));
       state.mode = 'snapshot';
       state.stale = false;
-      state.buildInfo = await readBuildInfo();
-      loadPreviews();
+              state.buildInfo = await readBuildInfo();
+        /* The packaged app keeps the newest copy it downloaded from the site. */
+        const saved = isPackagedApp() ? readSiteCopy() : null;
+        const shippedAt = Date.parse((state.buildInfo && state.buildInfo.fetchedAt) || "");
+        if (saved && Date.parse(saved.fetchedAt) > (Number.isFinite(shippedAt) ? shippedAt : 0)) {
+          applySiteCopy(saved);
+        } else {
+          loadPreviews();
+        }
     } catch (snapshotError) {
       console.warn('[pulse] snapshot unavailable:', snapshotError.message);
       state.stories = normalise(mockStories());
@@ -899,6 +975,9 @@ async function load({ force = false } = {}) {
       .then((data) => { state.healthHistory = data; })
       .catch(() => undefined);
   }
+
+  /* An installed APK may find newer news on the published site. */
+  if (isPackagedApp()) refreshFromSite();
 
   if (force) {
     const count = state.stories.length.toLocaleString();
@@ -1735,7 +1814,9 @@ function renderModeNote() {
   } else if (state.mode === 'snapshot') {
     el.modeNote.hidden = false;
     const info = state.buildInfo || {};
-    const origin = info.source === 'saved copy'
+    const origin = state.fromSite
+      ? 'Showing headlines downloaded from the published site.'
+      : info.source === 'saved copy'
       ? 'Showing the last saved headlines, because the live fetch failed when this page was built.'
       : info.source === 'live'
         ? 'Showing headlines from the live feeds.'

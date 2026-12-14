@@ -61,6 +61,11 @@ current live snapshot. It does **not** run the Node server. Refresh keeps
 the bundled stories; live feeds, reading articles and fact-check ratings
 need the desktop app.
 
+When the phone has a network, the app takes the snapshot the published site
+serves (`pulse-news.json` and `pulse-previews.json`), keeps it in local storage
+and uses it on the next start. So an installed app shows today's headlines
+without a new APK. The page note says when it did that.
+
 Install with your file manager, or:
 
 ```bash
