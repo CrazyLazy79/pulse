@@ -9,7 +9,7 @@ Two builds are produced in `dist/`.
 as `pulse-news.json`. If the fetch fails, it saves the committed
 `data/snapshot.json` instead. The same step writes `build-info.json`, so the page
 can say where its headlines came from. The workflow runs on each push, by hand,
-and every six hours. When no local API is available, the page uses
+and every two hours. When no local API is available, the page uses
 `pulse-news.json`, so it works without Node.
 
 Push the repository to GitHub, then set **Settings → Pages → Build and

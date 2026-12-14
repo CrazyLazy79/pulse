@@ -4,8 +4,9 @@ on:
   push:
   workflow_dispatch:
   schedule:
-    # Refresh the static snapshot four times a day.
-    - cron: '17 */6 * * *'
+    # Refresh the static snapshot every two hours, so the page is never more
+    # than two hours behind the feeds.
+    - cron: '17 */2 * * *'
 
 permissions:
   contents: read
