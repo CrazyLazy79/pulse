@@ -1916,11 +1916,20 @@ function renderModeNote() {
           : '') +
         '</span>'
       : '';
-    el.modeNote.innerHTML =
-      `<strong>Static site.</strong> ${origin}${when}` +
-      (old ? ` <strong>These headlines are more than ${STALE_AFTER_HOURS} hours old. The daily build may have stopped.</strong>` : '') +
-      ' Live feeds and reader tools need the ' +
-      `<a class="mode-link" href="${RELEASES_URL}">desktop app (APK or Flatpak)</a>.${silent}${version}`;
+    /* The packaged app is not a static site, and it is not the desktop app. */
+    const packaged = isPackagedApp();
+    const lead = packaged ? '<strong>Pulse app.</strong>' : '<strong>Static site.</strong>';
+    const tail = packaged
+      ? ' Live feeds and reader tools need the ' +
+        `<a class="mode-link" href="${RELEASES_URL}">desktop app (Flatpak)</a>.`
+      : ' Live feeds and reader tools need the ' +
+        `<a class="mode-link" href="${RELEASES_URL}">desktop app (APK or Flatpak)</a>.`;
+    const stale = old
+      ? packaged
+        ? ` <strong>These headlines are more than ${STALE_AFTER_HOURS} hours old. The published site may not have updated.</strong>`
+        : ` <strong>These headlines are more than ${STALE_AFTER_HOURS} hours old. The daily build may have stopped.</strong>`
+      : '';
+    el.modeNote.innerHTML = `${lead} ${origin}${when}${stale}${tail}${silent}${version}`;
     el.modeNote.classList.toggle('is-old', old);
   } else {
     el.modeNote.hidden = true;
