@@ -1,6 +1,6 @@
 {
   "name": "pulse-news",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "One-click live news aggregator for tech, science, gaming, entertainment and world coverage.",
   "type": "module",
