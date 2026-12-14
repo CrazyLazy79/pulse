@@ -113,7 +113,10 @@ DB:E8:73:F1:49:97:01:33:89:63:FE:CB:A9:40:2C:66:AF:90:61:4D:E1:55:32:00:67:52:FF
 The 1.1 APK and the new key carry this same certificate. So a later APK
 installs over an installed 1.1 app. The subject still says "Debug" because the
 key came from the first build. Only the name is old; the key is the same.
-`~/.local/share/pulse/android-debug.keystore` holds the same key and can stay.
+The old `~/.local/share/pulse/android-debug.keystore` held the same key with the
+well-known password `android`, and anyone on the machine could read it. It was
+deleted after the release key was made, and the key now lives only in the two
+files above.
 
 **Back up the key now.** Copy both files to a password manager or an external
 disk, not to this repository and not to a public place. If the key is lost, a
