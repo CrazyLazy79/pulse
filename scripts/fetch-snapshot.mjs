@@ -1,8 +1,9 @@
 // Build a news snapshot for a static site or a package.
 // Usage: node scripts/fetch-snapshot.mjs <output-file>
 // Starts Pulse on a spare port, reads fresh headlines, and writes:
-//   <output-file>      the snapshot the app reads
-//   build-info.json    where it came from, next to the output file
+//   <output-file>        the grid data, without preview text
+//   pulse-previews.json  preview text by story id, fetched later by the page
+//   build-info.json      where it came from, next to the output file
 // When the fetch fails, it writes the saved copy in data/snapshot.json instead.
 
 import { spawn } from "node:child_process";
@@ -97,9 +98,18 @@ async function main() {
     if (problem) throw new Error(`the saved copy is bad too: ${problem}`);
   }
 
-  const text = JSON.stringify(data);
+  // The first load only needs what a card shows. Preview text comes later.
+  const previews = {};
+  const stories = data.stories.map((story) => {
+    if (!story.preview) return story;
+    previews[story.id] = story.preview;
+    const { preview, ...rest } = story;
+    return rest;
+  });
+  const text = JSON.stringify({ ...data, stories });
   mkdirSync(dirname(output), { recursive: true });
   writeFileSync(output, text);
+  writeFileSync(join(dirname(output), "pulse-previews.json"), JSON.stringify(previews));
   writeFileSync(
     join(dirname(output), "build-info.json"),
     JSON.stringify({
@@ -110,9 +120,10 @@ async function main() {
   );
 
   const count = data.stories.length;
+  const sizes = `${Math.round(text.length / 1024)} KB grid, ${Object.keys(previews).length} previews`;
   const line = source === "live"
-    ? `Snapshot: fresh headlines (${count} stories).`
-    : `Snapshot: saved copy, because the live fetch failed: ${reason} (${count} stories).`;
+    ? `Snapshot: fresh headlines (${count} stories, ${sizes}).`
+    : `Snapshot: saved copy, because the live fetch failed: ${reason} (${count} stories, ${sizes}).`;
   console.log(line);
   if (process.env.GITHUB_STEP_SUMMARY) {
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, `**${line}**\n`);

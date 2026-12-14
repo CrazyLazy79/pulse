@@ -53,7 +53,9 @@ instant. `launch.sh stop` is the way to shut it down; logs land in `.run/pulse.l
 The included workflow publishes `public/` as a static site. It runs the tests,
 then `scripts/fetch-snapshot.mjs` starts Pulse, reads fresh headlines and writes
 `public/pulse-news.json` with `public/build-info.json` and `public/feed.xml`. A
-reader can subscribe to `/feed.xml`; it holds the 100 newest stories. If the fetch fails, it
+reader can subscribe to `/feed.xml`; it holds the 100 newest stories. Preview
+text goes to `public/pulse-previews.json` and is fetched after the first paint,
+so the grid load stays small. If the fetch fails, it
 writes the committed `data/snapshot.json` instead. The page reads
 `build-info.json` and says which one it got and when.
 

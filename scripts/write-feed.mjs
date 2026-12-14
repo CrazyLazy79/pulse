@@ -1,9 +1,10 @@
 // Write an RSS 2.0 feed from a news snapshot.
 // Usage: node scripts/write-feed.mjs <snapshot-file> <feed-file> [site-url]
 // The site URL can also come from PULSE_SITE_URL.
+// If pulse-previews.json sits next to the snapshot, its text goes in the descriptions.
 
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { snapshotProblem } from "./check-snapshot.mjs";
 
 const MAX_ITEMS = 100;
@@ -57,6 +58,14 @@ function main() {
   const data = JSON.parse(readFileSync(snapshotFile, "utf8"));
   const problem = snapshotProblem(data);
   if (problem) throw new Error(`bad snapshot: ${problem}`);
+
+  const previewsFile = join(dirname(snapshotFile), "pulse-previews.json");
+  if (existsSync(previewsFile)) {
+    const previews = JSON.parse(readFileSync(previewsFile, "utf8"));
+    data.stories = data.stories.map((story) => (
+      story.preview ? story : { ...story, preview: previews[story.id] }
+    ));
+  }
 
   const stories = data.stories
     .filter((story) => typeof story.title === "string" && typeof story.url === "string")

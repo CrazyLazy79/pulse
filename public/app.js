@@ -804,6 +804,26 @@ function applyPayload(data) {
 const STALE_AFTER_HOURS = 12;
 const STALE_AFTER_MS = STALE_AFTER_HOURS * 60 * 60 * 1000;
 
+/* The grid arrives without preview text. Add it when the second file lands. */
+async function loadPreviews() {
+  try {
+    const response = await fetch('./pulse-previews.json', { cache: 'no-store' });
+    if (!response.ok) return;
+    const previews = await response.json();
+    let merged = 0;
+    for (const story of state.stories) {
+      const text = previews[story.id];
+      if (!story.preview && text) {
+        story.preview = text;
+        merged += 1;
+      }
+    }
+    if (merged) render();
+  } catch (error) {
+    /* The grid, search and cards work without preview text. */
+  }
+}
+
 /* build-info.json says if the build used live headlines or the saved copy. */
 async function readBuildInfo() {
   try {
@@ -837,6 +857,7 @@ async function load({ force = false } = {}) {
       state.mode = 'snapshot';
       state.stale = false;
       state.buildInfo = await readBuildInfo();
+      loadPreviews();
     } catch (snapshotError) {
       console.warn('[pulse] snapshot unavailable:', snapshotError.message);
       state.stories = normalise(mockStories());

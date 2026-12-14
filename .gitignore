@@ -12,3 +12,4 @@ node_modules/
 public/pulse-news.json
 public/build-info.json
 public/feed.xml
+public/pulse-previews.json
