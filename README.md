@@ -59,6 +59,11 @@ so the grid load stays small. If the fetch fails, it
 writes the committed `data/snapshot.json` instead. The page reads
 `build-info.json` and says which one it got and when.
 
+Right after the fetch, `scripts/check-outlets.mjs` stops the run when any outlet
+in the snapshot did not answer, so a dead feed fails the build on the day it
+breaks instead of only showing a line on the page. Fix or drop that feed in
+`public/sources.js`, then run the workflow again.
+
 Before it deploys, the workflow opens the built page in headless Chrome and stops
 if the grid has no cards, the page is not in snapshot mode, or the note is empty.
 So a broken `app.js` cannot go live without a failed run.

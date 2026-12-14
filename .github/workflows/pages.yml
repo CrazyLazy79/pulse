@@ -34,6 +34,10 @@ jobs:
       - name: Add a news snapshot
         run: node scripts/fetch-snapshot.mjs public/pulse-news.json
 
+      # A dead feed should stop the deploy, not only show a line on the page.
+      - name: Check that every outlet answered
+        run: node scripts/check-outlets.mjs public/pulse-news.json
+
       - name: Write the RSS feed
         run: |
           site="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/"
