@@ -1234,7 +1234,8 @@ function cardHtml(story, index, animate) {
   }
 
   return `
-    <article class="${classes.join(' ')}" data-id="${escapeHtml(story.id)}" data-day="${escapeHtml(dayKey(published))}" data-cluster="${escapeHtml(story.cluster || '')}" style="${style}">
+    <article class="${classes.join(' ')}" tabindex="0" aria-labelledby="title-${escapeHtml(story.id)} source-${escapeHtml(story.id)}"
+             data-id="${escapeHtml(story.id)}" data-day="${escapeHtml(dayKey(published))}" data-cluster="${escapeHtml(story.cluster || '')}" style="${style}">
       <div class="card-media">
         <img src="${escapeHtml(image)}" alt="" loading="lazy" decoding="async"
              referrerpolicy="no-referrer" data-cat="${escapeHtml(category)}"
@@ -1263,14 +1264,14 @@ function cardHtml(story, index, animate) {
       </div>
       <div class="card-body">
         <h3 class="card-title">
-          <a href="${url}" target="_blank" rel="noopener noreferrer">${highlight(story.title, state.searchText)}</a>
+          <a id="title-${escapeHtml(story.id)}" href="${url}" target="_blank" rel="noopener noreferrer">${highlight(story.title, state.searchText)}</a>
         </h3>
         <p class="card-preview">${highlight(previewFor(story), state.searchText)}</p>
         ${matchNote}
         ${coverageHtml}
         <div class="card-foot">
           <span class="src-pip" style="--c:${escapeHtml(colour)}" aria-hidden="true"></span>
-          <span class="card-source source-link" role="button" tabindex="0" data-source="${escapeHtml(story.source)}">${escapeHtml(story.sourceName)}</span>
+          <span id="source-${escapeHtml(story.id)}" class="card-source source-link" role="button" tabindex="0" data-source="${escapeHtml(story.source)}">${escapeHtml(story.sourceName)}</span>
           ${leanChip(story.source)}
           <span class="dotsep" aria-hidden="true">·</span>
           <time datetime="${escapeHtml(published || '')}" title="${escapeHtml(absolute)}">${stamp}</time>
@@ -2318,6 +2319,16 @@ el.grid.addEventListener('click', (event) => {
 
 el.grid.addEventListener('keydown', (event) => {
   if (event.key !== 'Enter' && event.key !== ' ') return;
+  /* The card itself is a tab stop: Enter opens the story, as a click on the title does. */
+  const focusedCard = event.target.closest('.card');
+  if (focusedCard && event.target === focusedCard && event.key === 'Enter') {
+    const titleLink = focusedCard.querySelector('.card-title a');
+    if (titleLink) {
+      event.preventDefault();
+      titleLink.click();
+    }
+    return;
+  }
   const sourceLink = event.target.closest('[data-source]');
   if (sourceLink) {
     event.preventDefault();
