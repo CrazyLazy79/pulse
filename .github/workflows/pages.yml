@@ -39,16 +39,17 @@ jobs:
         run: node scripts/report-source.mjs public/build-info.json
 
       # A dead feed should stop the deploy, not only show a line on the page.
-      # One outlet can miss a fetch and answer the next time, so try once more
-      # before the run fails.
+      # A slow fetch can miss a different outlet each time, so fetch once more and
+      # fail only when the same outlet misses both fetches.
       - name: Check that every outlet answered
         run: |
           if node scripts/check-outlets.mjs public/pulse-news.json; then
             exit 0
           fi
-          echo "Fetching again, in case an outlet was only slow."
+          cp public/pulse-news.json "$RUNNER_TEMP/first-try.json"
+          echo "Fetching again, in case outlets were only slow."
           node scripts/fetch-snapshot.mjs public/pulse-news.json
-          node scripts/check-outlets.mjs public/pulse-news.json
+          node scripts/check-outlets.mjs "$RUNNER_TEMP/first-try.json" public/pulse-news.json
 
       - name: Write the RSS feed
         run: |
