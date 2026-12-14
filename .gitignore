@@ -14,6 +14,12 @@ public/build-info.json
 public/feed.xml
 public/pulse-previews.json
 
+# Data the app rebuilds; do not commit it
+data/archive.json
+data/images.json
+data/health-history.json
+data/digests/
+
 # Signing keys must never enter the repository
 *.keystore
 *.jks
