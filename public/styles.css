@@ -925,6 +925,12 @@ main { position: relative; z-index: 1; }
   text-align: center;
 }
 .mode-note strong { color: var(--text-soft); }
+.mode-note a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.mode-note a:hover { color: var(--text); }
 .mode-note .mode-line {
   display: block;
   margin-top: 6px;

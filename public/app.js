@@ -807,6 +807,9 @@ function applyPayload(data) {
 const STALE_AFTER_HOURS = 12;
 const STALE_AFTER_MS = STALE_AFTER_HOURS * 60 * 60 * 1000;
 
+/* Where the static page sends a reader who wants the desktop app. */
+const RELEASES_URL = 'https://github.com/lniffen79/pulse/releases/latest';
+
 /* The grid arrives without preview text. Add it when the second file lands. */
 async function loadPreviews() {
   try {
@@ -1748,7 +1751,8 @@ function renderModeNote() {
     el.modeNote.innerHTML =
       `<strong>Static site.</strong> ${origin}${when}` +
       (old ? ` <strong>These headlines are more than ${STALE_AFTER_HOURS} hours old. The daily build may have stopped.</strong>` : '') +
-      ` Live feeds and reader tools need the desktop app.${silent}`;
+      ' Live feeds and reader tools need the ' +
+      `<a class="mode-link" href="${RELEASES_URL}">desktop app (APK or Flatpak)</a>.${silent}`;
     el.modeNote.classList.toggle('is-old', old);
   } else {
     el.modeNote.hidden = true;
