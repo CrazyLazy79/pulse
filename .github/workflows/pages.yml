@@ -34,6 +34,10 @@ jobs:
       - name: Add a news snapshot
         run: node scripts/fetch-snapshot.mjs public/pulse-news.json
 
+      # A run that falls back to the saved copy stays green, so say it out loud.
+      - name: Say where the news came from
+        run: node scripts/report-source.mjs public/build-info.json
+
       # A dead feed should stop the deploy, not only show a line on the page.
       # One outlet can miss a fetch and answer the next time, so try once more
       # before the run fails.
