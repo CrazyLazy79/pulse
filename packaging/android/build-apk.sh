@@ -57,24 +57,33 @@ mapfile -t CLASSES < <(find "$BUILD/classes" -name '*.class' -print)
 
 echo "Aligning and signing…"
 "$TOOLS/zipalign" -f 4 "$BUILD/app.unsigned.apk" "$BUILD/app.aligned.apk"
-KEYSTORE="$HOME/.local/share/pulse/android-debug.keystore"
-mkdir -p "$(dirname "$KEYSTORE")"
-if [ ! -f "$KEYSTORE" ]; then
-  keytool -genkeypair \
-    -keystore "$KEYSTORE" \
-    -alias androiddebugkey \
-    -storepass android \
-    -keypass android \
-    -dname "CN=Pulse Debug,O=Pulse,C=US" \
-    -keyalg RSA -keysize 2048 -validity 10000 >/dev/null 2>&1
+
+# The release key. A new APK installs over an old one only when both carry the
+# same key, so do not generate a key here and do not replace this one.
+# Where the key is, and how to back it up: packaging/README.md.
+KEY_DIR="${PULSE_KEY_DIR:-$HOME/.local/share/pulse/keys}"
+KEY_PROPS="${PULSE_KEY_PROPERTIES:-$KEY_DIR/keystore.properties}"
+if [ ! -f "$KEY_PROPS" ]; then
+  echo "Missing the key file: $KEY_PROPS" >&2
+  echo "Restore it from your backup, or set PULSE_KEY_PROPERTIES to it." >&2
+  exit 1
 fi
+read_prop() { sed -n "s/^$1=//p" "$KEY_PROPS" | head -1; }
+KEYSTORE="${PULSE_KEYSTORE:-$(read_prop storeFile)}"
+KEYSTORE_PASS="${PULSE_KEYSTORE_PASS:-$(read_prop storePassword)}"
+KEY_ALIAS="${PULSE_KEY_ALIAS:-$(read_prop keyAlias)}"
+KEY_PASS="${PULSE_KEY_PASS:-$(read_prop keyPassword)}"
+[ -f "$KEYSTORE" ] || { echo "Missing the key: $KEYSTORE" >&2; exit 1; }
+
 "$TOOLS/apksigner" sign \
   --ks "$KEYSTORE" \
-  --ks-pass pass:android \
-  --key-pass pass:android \
+  --ks-key-alias "$KEY_ALIAS" \
+  --ks-pass "pass:$KEYSTORE_PASS" \
+  --key-pass "pass:$KEY_PASS" \
   --min-sdk-version "$MIN_SDK" \
   --out "$DIST/Pulse.apk" \
   "$BUILD/app.aligned.apk"
 
 echo "Built $DIST/Pulse.apk"
 ls -lh "$DIST/Pulse.apk"
+"$TOOLS/apksigner" verify --print-certs "$DIST/Pulse.apk" | grep -E "SHA-256" | head -1

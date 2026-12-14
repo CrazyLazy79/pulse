@@ -87,6 +87,50 @@ spare port, reads the news, and stops it. No server needs to be running.
 The build needs the Android SDK at `$HOME/Android/Sdk` with platform 36
 and build-tools 36, plus Java 21, Node 18+ and `zip`.
 
-The Android signing key is stored at
-`~/.local/share/pulse/android-debug.keystore`. Keep it if you want future
-APKs to install as updates over this one.
+### Android signing key
+
+A new APK installs as an update over an old one only when both use the same
+key. Pulse has one release key. Keep it, and do not replace it.
+
+**Where it is kept on this machine:**
+
+| What | Path |
+| --- | --- |
+| The key | `~/.local/share/pulse/keys/pulse-release.p12` |
+| Alias inside the key file | `pulse` |
+| The password file | `~/.local/share/pulse/keys/keystore.properties` |
+
+Both files have mode `600` and the folder has mode `700`. They sit outside the
+repository, so git never sees them.
+
+Certificate: 2048-bit RSA, subject `CN=Pulse Debug,O=Pulse,C=US`, valid until
+30 April 2054. SHA-256 fingerprint:
+
+```
+DB:E8:73:F1:49:97:01:33:89:63:FE:CB:A9:40:2C:66:AF:90:61:4D:E1:55:32:00:67:52:FF:BE:AD:8F:8D:EB
+```
+
+The 1.1 APK and the new key carry this same certificate. So a later APK
+installs over an installed 1.1 app. The subject still says "Debug" because the
+key came from the first build. Only the name is old; the key is the same.
+`~/.local/share/pulse/android-debug.keystore` holds the same key and can stay.
+
+**Back up the key now.** Copy both files to a password manager or an external
+disk, not to this repository and not to a public place. If the key is lost, a
+new APK cannot update an installed app. Each user must uninstall first.
+
+**How to sign a new APK:**
+
+```bash
+packaging/android/build-apk.sh
+```
+
+The script reads the key path, the alias and the passwords from
+`keystore.properties` by itself. It prints the fingerprint of the finished APK.
+Compare it with the fingerprint above; it must match.
+
+On another machine, copy the two files and set `PULSE_KEY_DIR` to their folder,
+or set `PULSE_KEY_PROPERTIES` to the properties file. Env vars override the
+file: `PULSE_KEYSTORE`, `PULSE_KEYSTORE_PASS`, `PULSE_KEY_ALIAS`,
+`PULSE_KEY_PASS`. If the key is missing, the build stops with a message. It
+never falls back to a new key, because that would break updates.
