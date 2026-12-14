@@ -1283,6 +1283,16 @@ main { position: relative; z-index: 1; }
 .trending-chip:hover { border-color: var(--accent); color: var(--text); }
 .trending-chip span { font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
 
+.new-only {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--accent-text);
+}
+.new-only[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+  color: var(--text);
+}
+
 .blindspot-tag {
   display: inline-flex;
   align-items: center;

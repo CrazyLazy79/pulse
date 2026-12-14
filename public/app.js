@@ -216,6 +216,7 @@ const el = {
   folderChips: document.getElementById('folderChips'),
   folderNew: document.getElementById('folderNew'),
   markReadBtn: document.getElementById('markReadBtn'),
+  newBtn: document.getElementById('newBtn'),
   archiveSearch: document.getElementById('archiveSearch'),
   readerSmall: document.getElementById('readerSmall'),
   readerBig: document.getElementById('readerBig'),
@@ -325,6 +326,7 @@ const state = {
   corner: null,
   sub: null,
   lastVisit: 0,
+  onlyNew: false,
   readerSize: 13.5,
   stale: false,
   tracked: [],
@@ -1129,6 +1131,7 @@ function filterStories() {
   const sorter = SORTERS[state.sort] || SORTERS.recent;
   const sorted = state.stories
     .filter(matches)
+    .filter((story) => !state.onlyNew || (state.lastVisit && (Date.parse(story.published) || 0) > state.lastVisit))
     .sort((a, b) => {
       const pa = state.pinned.has(a.id) ? 0 : 1;
       const pb = state.pinned.has(b.id) ? 0 : 1;
@@ -1845,6 +1848,16 @@ function renderFooter() {
   el.footSources.textContent = `${state.catalog.size} sources: ${names}`;
 }
 
+/* A button that shows only the stories that arrived since the last visit. */
+function renderNewButton() {
+  const count = state.lastVisit
+    ? state.stories.filter((story) => (Date.parse(story.published) || 0) > state.lastVisit).length
+    : 0;
+  el.newBtn.hidden = !count && !state.onlyNew;
+  el.newBtn.textContent = state.onlyNew ? 'Show every story' : `New since your visit · ${count}`;
+  el.newBtn.setAttribute('aria-pressed', String(state.onlyNew));
+}
+
 function render({ animate = false } = {}) {
   /* A selected chip that dropped below the two-story rule goes back to All. */
   if (state.sub) {
@@ -1852,6 +1865,7 @@ function render({ animate = false } = {}) {
     if (!child || subCount(child) < 2) state.sub = null;
   }
   state.visible = filterStories();
+  renderNewButton();
   renderCategories();
   renderStatus();
   renderModeNote();
@@ -2012,6 +2026,13 @@ function loadNextPage() {
 }
 
 el.loadMore.addEventListener('click', loadNextPage);
+
+el.newBtn.addEventListener('click', () => {
+  state.onlyNew = !state.onlyNew;
+  state.limit = PAGE_SIZE;
+  render({ animate: true });
+  showToast(state.onlyNew ? 'Showing only the stories that arrived since your last visit' : 'Showing every story');
+});
 
 el.markReadBtn.addEventListener('click', () => {
   const targets = state.visible.filter((story) => !state.read.has(story.id));
