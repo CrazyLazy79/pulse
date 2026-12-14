@@ -59,6 +59,10 @@ so the grid load stays small. If the fetch fails, it
 writes the committed `data/snapshot.json` instead. The page reads
 `build-info.json` and says which one it got and when.
 
+Before it deploys, the workflow opens the built page in headless Chrome and stops
+if the grid has no cards, the page is not in snapshot mode, or the note is empty.
+So a broken `app.js` cannot go live without a failed run.
+
 The workflow runs on each push, when you start it by hand, and every six hours.
 Push the project to a public GitHub repository, then set
 **Settings → Pages → Source** to **GitHub Actions**. The site appears at

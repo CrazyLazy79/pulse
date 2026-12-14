@@ -39,6 +39,26 @@ jobs:
           site="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/"
           node scripts/write-feed.mjs public/pulse-news.json public/feed.xml "$site"
 
+      # A broken app.js would otherwise deploy silently. Chrome is on the runner.
+      - name: Check the built page
+        run: |
+          python3 -m http.server 8901 --bind 127.0.0.1 --directory public &
+          server=$!
+          trap 'kill $server 2>/dev/null || true' EXIT
+          sleep 1
+          for try in 1 2 3; do
+            google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars \
+              --user-data-dir="$RUNNER_TEMP/chrome-$try" \
+              --virtual-time-budget=20000 --dump-dom http://127.0.0.1:8901/ \
+              > "$RUNNER_TEMP/page.html" 2>/dev/null || true
+            if node scripts/check-page.mjs "$RUNNER_TEMP/page.html"; then
+              exit 0
+            fi
+            echo "Try $try failed. Trying again."
+          done
+          echo "The built page failed the check. Nothing was deployed." >&2
+          exit 1
+
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
