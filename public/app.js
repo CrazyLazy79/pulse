@@ -293,6 +293,8 @@ const state = {
   mode: 'loading',
   fetchedAt: null,
   buildInfo: null,
+  appVersion: null,
+  newerRelease: null,
   loading: false,
   totalSources: SOURCES.length,
   saved: new Set(),
@@ -812,6 +814,12 @@ const STALE_AFTER_MS = STALE_AFTER_HOURS * 60 * 60 * 1000;
 /* Where the static page sends a reader who wants the desktop app. */
 const RELEASES_URL = 'https://github.com/lniffen79/pulse/releases/latest';
 
+/* The APK build writes its own version next to these files. */
+const APP_VERSION_FILE = './app-version.json';
+const RELEASE_API = 'https://api.github.com/repos/lniffen79/pulse/releases/latest';
+const RELEASE_CHECK_KEY = 'pulse:release-check';
+const RELEASE_CHECK_MS = 12 * 60 * 60 * 1000;
+
 /* The grid arrives without preview text. Add it when the second file lands. */
 async function loadPreviews() {
   try {
@@ -901,6 +909,72 @@ async function refreshFromSite() {
   }
 }
 
+/* The packaged app names its own version. The site has no such file. */
+async function readAppVersion() {
+  try {
+    const response = await fetch(APP_VERSION_FILE, { cache: 'no-store' });
+    if (!response.ok) return null;
+    const data = await response.json();
+    return data && data.version ? data : null;
+  } catch (error) {
+    return null;
+  }
+}
+
+function versionParts(text) {
+  return String(text || '').replace(/^v/i, '').split(/[^0-9]+/).filter(Boolean).map(Number);
+}
+
+/* "1.10" is newer than "1.9", so compare numbers, not text. */
+function isNewerVersion(candidate, current) {
+  const left = versionParts(candidate);
+  const right = versionParts(current);
+  if (!left.length || !right.length) return false;
+  for (let index = 0; index < Math.max(left.length, right.length); index += 1) {
+    const a = left[index] || 0;
+    const b = right[index] || 0;
+    if (a !== b) return a > b;
+  }
+  return false;
+}
+
+/* Ask GitHub for the newest release, at most once every 12 hours. */
+async function checkForRelease() {
+  if (!state.appVersion) state.appVersion = await readAppVersion();
+  if (!state.appVersion) return;
+  let saved = null;
+  try {
+    saved = JSON.parse(localStorage.getItem(RELEASE_CHECK_KEY) || 'null');
+  } catch (error) {
+    saved = null;
+  }
+  let tag = saved && Number.isFinite(saved.checkedAt) && Date.now() - saved.checkedAt < RELEASE_CHECK_MS
+    ? saved.tag
+    : '';
+  if (!tag) {
+    try {
+      const response = await fetch(RELEASE_API, {
+        cache: 'no-store',
+        headers: { Accept: 'application/vnd.github+json' }
+      });
+      if (!response.ok) return;
+      const data = await response.json();
+      tag = data.tag_name || '';
+      try {
+        localStorage.setItem(RELEASE_CHECK_KEY, JSON.stringify({ checkedAt: Date.now(), tag }));
+      } catch (error) {
+        /* private mode: ask again on the next start */
+      }
+    } catch (error) {
+      return; /* no network now; try on the next start */
+    }
+  }
+  if (tag && isNewerVersion(tag, state.appVersion.version)) {
+    state.newerRelease = tag.replace(/^v/i, '');
+    renderModeNote();
+  }
+}
+
 /* build-info.json says if the build used live headlines or the saved copy. */
 async function readBuildInfo() {
   try {
@@ -980,6 +1054,8 @@ async function load({ force = false } = {}) {
 
   /* An installed APK may find newer news on the published site. */
   if (isPackagedApp()) refreshFromSite();
+  /* And it says when a newer build of the app is out. */
+  if (isPackagedApp()) checkForRelease();
 
   if (force) {
     const count = state.stories.length.toLocaleString();
@@ -1832,11 +1908,19 @@ function renderModeNote() {
     const silent = sources.length && failed
       ? `<span class="mode-line">${failed} of ${sources.length} outlets did not answer when this page was built.</span>`
       : '';
+    /* The packaged app knows its own version and can name a newer release. */
+    const version = state.appVersion
+      ? '<span class="mode-line">Pulse ' + escapeHtml(state.appVersion.version) +
+        (state.newerRelease
+          ? ` · a newer release is out: <a class="mode-link" href="${RELEASES_URL}">${escapeHtml(state.newerRelease)}</a>`
+          : '') +
+        '</span>'
+      : '';
     el.modeNote.innerHTML =
       `<strong>Static site.</strong> ${origin}${when}` +
       (old ? ` <strong>These headlines are more than ${STALE_AFTER_HOURS} hours old. The daily build may have stopped.</strong>` : '') +
       ' Live feeds and reader tools need the ' +
-      `<a class="mode-link" href="${RELEASES_URL}">desktop app (APK or Flatpak)</a>.${silent}`;
+      `<a class="mode-link" href="${RELEASES_URL}">desktop app (APK or Flatpak)</a>.${silent}${version}`;
     el.modeNote.classList.toggle('is-old', old);
   } else {
     el.modeNote.hidden = true;
@@ -4328,6 +4412,11 @@ renderTrackedButton();
 if (!state.watched.length) state.watchOnly = false;
 updateSourceLabel();
 renderFooter();
+readAppVersion().then((version) => {
+  if (!version) return;
+  state.appVersion = version;
+  renderModeNote();
+});
 renderWatchMenu();
 renderFolderList();
 paintSkeletons();

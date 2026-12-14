@@ -75,6 +75,10 @@ adb install -r dist/Pulse.apk
 The app uses the fixed local origin `http://127.0.0.1:47821`, so saved
 stories and settings survive a restart.
 
+The build writes `app-version.json` into the package, so the page can show its
+own version in the note. When the app has a network, it asks GitHub for the
+newest release once every 12 hours and names it in the note when it is newer.
+
 Rebuild:
 
 ```bash

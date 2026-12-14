@@ -29,6 +29,14 @@ mkdir -p "$BUILD/assets" "$BUILD/classes" "$BUILD/dex" "$DIST"
 echo "Copying Pulse web files…"
 cp -a "$ROOT/public/." "$BUILD/assets/"
 
+# The page shows its own version, so write it down where it can read it.
+echo "Writing the app version…"
+VERSION_NAME="$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' "$DIR/AndroidManifest.xml" | head -1)"
+VERSION_CODE="$(sed -n 's/.*android:versionCode="\([^"]*\)".*/\1/p' "$DIR/AndroidManifest.xml" | head -1)"
+[ -n "$VERSION_NAME" ] || { echo "No versionName in AndroidManifest.xml" >&2; exit 1; }
+printf '{"name":"Pulse","version":"%s","code":"%s"}\n' "$VERSION_NAME" "$VERSION_CODE" \
+  > "$BUILD/assets/app-version.json"
+
 echo "Taking the news snapshot…"
 node "$ROOT/scripts/fetch-snapshot.mjs" "$BUILD/assets/pulse-news.json"
 
