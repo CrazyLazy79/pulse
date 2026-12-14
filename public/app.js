@@ -1,6 +1,9 @@
 /* Pulse — single-page news reader.
  * Fetches the aggregated JSON from the local server, clusters stories that
  * multiple outlets are covering, and renders the Ground-News-style feed.
+ *
+ * The service worker revalidates this file on every load (cache: no-cache), so
+ * a new build shows up at once and not after the 10-minute browser cache.
  */
 
 import { CATEGORIES, SOURCES, SOURCE_BY_ID } from './sources.js';
