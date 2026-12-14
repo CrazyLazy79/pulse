@@ -1729,6 +1729,7 @@ function renderModeNote() {
       '<strong>Live feeds unavailable.</strong> Showing a bundled demo feed so the layout stays full. ' +
       'Start the app with <strong>npm start</strong> to pull real headlines.';
   } else if (state.mode === 'snapshot') {
+    el.modeNote.hidden = false;
     const info = state.buildInfo || {};
     const origin = info.source === 'saved copy'
       ? 'Showing the last saved headlines, because the live fetch failed when this page was built.'
