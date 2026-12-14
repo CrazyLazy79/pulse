@@ -721,7 +721,8 @@ async function buildSnapshot({ force = false, withArchive = false } = {}) {
         source,
         items: items.slice(0, ITEMS_PER_FEED),
         old,
-        error: feeds.every((f) => f.error) ? errors[0] || 'unavailable' : null
+        // An outlet with no feeds (an archived one) did not fail; it has nothing to fetch.
+        error: feeds.length && feeds.every((f) => f.error) ? errors[0] || 'unavailable' : null
       };
     })
   );
@@ -732,7 +733,8 @@ async function buildSnapshot({ force = false, withArchive = false } = {}) {
     name: source.name,
     categories: source.categories,
     count: items.length,
-    ok: !error && items.length > 0,
+    // An archived outlet has no feeds, so it cannot fail and cannot publish.
+    ok: !error && (items.length > 0 || source.feeds.length === 0),
     error: error || null
   }));
 

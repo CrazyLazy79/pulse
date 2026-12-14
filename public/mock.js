@@ -33,10 +33,10 @@ export const MOCK_STORIES = [
 
   // Same event, three outlets.
   {
-    source: 'ign', hours: 0.6,
+    source: 'eurogamer', hours: 0.6,
     title: 'Nintendo Switch 2 sales top 20 million units in its first year',
     preview: 'Nintendo says the console has become its fastest-selling hardware ever, driven by a strong launch slate and steady supply. The company also confirmed a new bundle for the holiday quarter.',
-    url: 'https://www.ign.com/'
+    url: 'https://www.eurogamer.net/'
   },
   {
     source: 'eurogamer', hours: 1.8,

@@ -185,6 +185,9 @@ visible rather than silently dropping them:
   use a short generated lead instead of an empty preview.
 - **AnandTech** — ceased publishing in 2024. It stays in the outlet list marked
   *Archived* and contributes no stories (its forum posts are not news).
+- **IGN and Anime UK News** — their feeds answer 403 to every request, so they
+  were removed from the catalog in December 2026. Add them back if a working feed
+  appears.
 - **CNN** — `rss.cnn.com` answers only over plain HTTP and stopped updating in
   April 2023, so the old feeds are dead. **Newsmax** blocks non-browser
   connections, so its own RSS never responds. Both are pulled through
@@ -222,7 +225,7 @@ install.sh          adds the app-menu / desktop shortcut
 assets/pulse.svg    app icon
 ```
 
-`server.mjs` fetches all 74 feeds in parallel (11s per-feed timeout), parses RSS
+`server.mjs` fetches all 72 feeds in parallel (11s per-feed timeout), parses RSS
 1.0/2.0 and Atom with a small hand-rolled parser, normalises the items, and
 serves them from `GET /api/news`. Feeds are cached for four minutes; the refresh
 button forces a re-fetch but still honours a 20-second floor so the app can't

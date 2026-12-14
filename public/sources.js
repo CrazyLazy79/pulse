@@ -75,10 +75,6 @@ export const SOURCES = [
 
   // ── Gaming & Interactive ───────────────────────────────────────────
   {
-    id: 'ign', name: 'IGN', color: '#ef4444', categories: ['gaming'],
-    feeds: ['https://feeds.ign.com/ign/games-all']
-  },
-  {
     id: 'eurogamer', name: 'Eurogamer', color: '#f59e0b', categories: ['gaming'],
     feeds: ['https://www.eurogamer.net/feed']
   },
@@ -147,10 +143,6 @@ export const SOURCES = [
   {
     id: 'honeysanime', name: "Honey's Anime", color: '#d946ef', categories: ['anime'],
     feeds: ['https://honeysanime.com/feed']
-  },
-  {
-    id: 'animeuknews', name: 'Anime UK News', color: '#0d9488', categories: ['anime'],
-    feeds: ['https://animeuknews.net/feed']
   },
 
   // ── World & Politics ───────────────────────────────────────────────
