@@ -4,7 +4,7 @@
  * an online visit always gets fresh files.
  */
 
-const VERSION = 'pulse-v2';
+const VERSION = 'pulse-v3';
 const SHELL = [
   './',
   './index.html',

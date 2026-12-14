@@ -288,6 +288,7 @@ const state = {
   limit: PAGE_SIZE,
   mode: 'loading',
   fetchedAt: null,
+  buildInfo: null,
   loading: false,
   totalSources: SOURCES.length,
   saved: new Set(),
@@ -799,6 +800,16 @@ function applyPayload(data) {
   state.fetchedAt = data.fetchedAt || new Date().toISOString();
 }
 
+/* build-info.json says if the build used live headlines or the saved copy. */
+async function readBuildInfo() {
+  try {
+    const response = await fetch('./build-info.json', { cache: 'no-store' });
+    return response.ok ? await response.json() : null;
+  } catch (error) {
+    return null;
+  }
+}
+
 async function load({ force = false } = {}) {
   if (state.loading) return;
   state.loading = true;
@@ -821,6 +832,7 @@ async function load({ force = false } = {}) {
       applyPayload(await fetchPayload('./pulse-news.json'));
       state.mode = 'snapshot';
       state.stale = false;
+      state.buildInfo = await readBuildInfo();
     } catch (snapshotError) {
       console.warn('[pulse] snapshot unavailable:', snapshotError.message);
       state.stories = normalise(mockStories());
@@ -1689,10 +1701,13 @@ function renderModeNote() {
       '<strong>Live feeds unavailable.</strong> Showing a bundled demo feed so the layout stays full. ' +
       'Start the app with <strong>npm start</strong> to pull real headlines.';
   } else if (state.mode === 'snapshot') {
-    el.modeNote.hidden = false;
+    const info = state.buildInfo || {};
+    const origin = info.source === 'saved copy'
+      ? 'Showing the last saved headlines, because the live fetch failed when this page was built.'
+      : 'Showing headlines from the live feeds.';
+    const when = info.fetchedAt ? ` Fetched ${timeAgo(info.fetchedAt)}.` : '';
     el.modeNote.innerHTML =
-      '<strong>Static site.</strong> Showing the bundled news snapshot. ' +
-      'Live feeds and reader tools need the desktop app.';
+      `<strong>Static site.</strong> ${origin}${when} Live feeds and reader tools need the desktop app.`;
   } else {
     el.modeNote.hidden = true;
   }

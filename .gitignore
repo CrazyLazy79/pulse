@@ -1,5 +1,6 @@
 # Build output
 build/
+dist/
 
 # Local run files
 .run/
@@ -9,3 +10,4 @@ node_modules/
 
 # Files made by the Pages workflow and local tests
 public/pulse-news.json
+public/build-info.json

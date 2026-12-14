@@ -4,10 +4,13 @@ Two builds are produced in `dist/`.
 
 ## GitHub Pages — static site
 
-`.github/workflows/pages.yml` publishes `public/`. It fetches fresh headlines
-and saves them as `pulse-news.json`. If the fetch fails, it publishes the
-committed `data/snapshot.json` instead. When no local API is available, the page
-uses that file, so it works without Node.
+`.github/workflows/pages.yml` publishes `public/`. It runs the tests, then
+`scripts/fetch-snapshot.mjs` starts Pulse, fetches fresh headlines and saves them
+as `pulse-news.json`. If the fetch fails, it saves the committed
+`data/snapshot.json` instead. The same step writes `build-info.json`, so the page
+can say where its headlines came from. The workflow runs on each push, by hand,
+and every six hours. When no local API is available, the page uses
+`pulse-news.json`, so it works without Node.
 
 Push the repository to GitHub, then set **Settings → Pages → Build and
 deployment → Source** to **GitHub Actions**. The site appears at
@@ -54,12 +57,14 @@ adb install -r dist/Pulse.apk
 The app uses the fixed local origin `http://127.0.0.1:47821`, so saved
 stories and settings survive a restart.
 
-Rebuild (Pulse must be running on port 5173):
+Rebuild:
 
 ```bash
-./launch.sh
 packaging/android/build-apk.sh
 ```
+
+The build takes its own snapshot: `scripts/fetch-snapshot.mjs` starts Pulse on a
+spare port, reads the news, and stops it. No server needs to be running.
 
 The build needs the Android SDK at `$HOME/Android/Sdk` with platform 36
 and build-tools 36, plus Java 21, Node 18+ and `zip`.

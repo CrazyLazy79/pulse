@@ -45,14 +45,19 @@ instant. `launch.sh stop` is the way to shut it down; logs land in `.run/pulse.l
 - `dist/Pulse.flatpak` is the full live app in its own window. Install it with
   `flatpak install --user dist/Pulse.flatpak`.
 - `dist/Pulse.apk` is an Android offline snapshot. Live feeds need the desktop
-  app. See `packaging/README.md` for build steps and limits.
+  app. See `packaging/README.md` for build steps and limits. Both packages are
+  attached to the latest GitHub release. The `dist/` folder is not in git.
 
 ## GitHub Pages
 
-The included workflow publishes `public/` as a static site. It fetches fresh
-headlines from the live feeds at build time. If that fetch fails, it publishes
-the committed `data/snapshot.json` instead. Push the project to a public GitHub
-repository, then set
+The included workflow publishes `public/` as a static site. It runs the tests,
+then `scripts/fetch-snapshot.mjs` starts Pulse, reads fresh headlines and writes
+`public/pulse-news.json` with `public/build-info.json`. If the fetch fails, it
+writes the committed `data/snapshot.json` instead. The page reads
+`build-info.json` and says which one it got and when.
+
+The workflow runs on each push, when you start it by hand, and every six hours.
+Push the project to a public GitHub repository, then set
 **Settings → Pages → Source** to **GitHub Actions**. The site appears at
 `https://<user>.github.io/<repo>/`. Live feeds and server tools need the
 desktop app, so the static site hides their buttons: digest, reader, fact
