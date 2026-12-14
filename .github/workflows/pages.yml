@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -18,7 +19,7 @@ jobs:
     if: github.ref_name == github.event.repository.default_branch
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -42,5 +43,16 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: public
+      # deploy-pages can look for the artifact before GitHub lists it.
+      # Wait, then try one more time. Do not upload again: two artifacts break the lookup.
       - id: deployment
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+
+      - name: Wait for the artifact list
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 10
+
+      - id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v5
