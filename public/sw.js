@@ -4,7 +4,7 @@
  * an online visit always gets fresh files.
  */
 
-const VERSION = 'pulse-v3';
+const VERSION = 'pulse-v4';
 const SHELL = [
   './',
   './index.html',
@@ -36,7 +36,8 @@ self.addEventListener('activate', (event) => {
 
 async function networkFirst(request) {
   try {
-    const response = await fetch(request);
+    /* no-cache revalidates with the host on every load, so a new deploy shows at once. */
+    const response = await fetch(request, { cache: 'no-cache' });
     if (response && response.ok) {
       const copy = response.clone();
       caches.open(VERSION).then((cache) => cache.put(request, copy)).catch(() => undefined);
@@ -51,7 +52,7 @@ async function networkFirst(request) {
 
 async function newsFirst(request) {
   try {
-    const response = await fetch(request);
+    const response = await fetch(request, { cache: 'no-cache' });
     if (response && response.ok) {
       const copy = response.clone();
       caches.open(VERSION).then((cache) => cache.put(SNAPSHOT_KEY, copy)).catch(() => undefined);
