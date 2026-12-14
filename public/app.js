@@ -800,6 +800,10 @@ function applyPayload(data) {
   state.fetchedAt = data.fetchedAt || new Date().toISOString();
 }
 
+/* A static build older than this gets a warning in the note. */
+const STALE_AFTER_HOURS = 12;
+const STALE_AFTER_MS = STALE_AFTER_HOURS * 60 * 60 * 1000;
+
 /* build-info.json says if the build used live headlines or the saved copy. */
 async function readBuildInfo() {
   try {
@@ -1708,8 +1712,13 @@ function renderModeNote() {
         ? 'Showing headlines from the live feeds.'
         : 'The source of these headlines is not known. They came with the page.';
     const when = info.fetchedAt ? ` Fetched ${timeAgo(info.fetchedAt)}.` : '';
+    const at = Date.parse(info.fetchedAt);
+    const old = Number.isFinite(at) && Date.now() - at > STALE_AFTER_MS;
     el.modeNote.innerHTML =
-      `<strong>Static site.</strong> ${origin}${when} Live feeds and reader tools need the desktop app.`;
+      `<strong>Static site.</strong> ${origin}${when}` +
+      (old ? ` <strong>These headlines are more than ${STALE_AFTER_HOURS} hours old. The daily build may have stopped.</strong>` : '') +
+      ' Live feeds and reader tools need the desktop app.';
+    el.modeNote.classList.toggle('is-old', old);
   } else {
     el.modeNote.hidden = true;
   }
