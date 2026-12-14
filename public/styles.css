@@ -17,13 +17,21 @@
   --shadow-card: 0 20px 44px -28px rgba(0, 0, 0, 0.95);
   --shadow-pop: 0 26px 60px -18px rgba(0, 0, 0, 0.75);
 
-  --cat-tech: #4f8dff;
+  --cat-tech: #6ba3ff;
   --cat-science: #2dd4bf;
   --cat-gaming: #a78bfa;
   --cat-entertainment: #f472b6;
   --cat-world: #fbbf24;
   --cat-business: #4ade80;
   --cat-culture: #fb923c;
+  --cat-sports: #38bdf8;
+  --cat-anime: #e879f9;
+
+  /* Text colour on a category colour: the dark theme's colours are bright, the
+   * light theme's are deep, so the readable text flips with the theme. */
+  --on-cat: #0a0c10;
+  /* Small text in the accent colour needs a lighter red than the buttons use. */
+  --accent-text: #ff6b78;
 
   --radius: 16px;
   --radius-sm: 10px;
@@ -43,7 +51,7 @@
   --border-strong: #cbd5e1;
   --text: #0c1118;
   --text-soft: #2b3543;
-  --muted: #5d6a7c;
+  --muted: #505d70;
   --accent: #d91427;
   --accent-soft: rgba(217, 20, 39, 0.09);
   --on-accent: #fff;
@@ -57,6 +65,10 @@
   --cat-world: #b45309;
   --cat-business: #15803d;
   --cat-culture: #c2410c;
+  --cat-sports: #0369a1;
+  --cat-anime: #a21caf;
+  --on-cat: #fff;
+  --accent-text: #b3121f;
 }
 
 *,
@@ -355,11 +367,9 @@ mark {
   border-radius: 999px;
   background: color-mix(in srgb, var(--muted) 18%, transparent);
   color: inherit;
-  opacity: 0.85;
 }
 .pill[aria-selected="true"] .pill-count {
   background: color-mix(in srgb, var(--bg) 16%, transparent);
-  opacity: 0.9;
 }
 
 .pill-corner { border-color: var(--line); }
@@ -684,7 +694,7 @@ main { position: relative; z-index: 1; }
 .badge-cat {
   top: 10px;
   left: 10px;
-  color: #fff;
+  color: var(--on-cat);
   background: color-mix(in srgb, var(--cat, var(--accent)) 82%, #000 18%);
   box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.5);
 }
@@ -1280,7 +1290,7 @@ main { position: relative; z-index: 1; }
   border-radius: 5px;
   border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 9.5px;
   font-weight: 750;
   letter-spacing: 0.04em;
@@ -1865,7 +1875,8 @@ body.compact .card-foot { border-top: 0; padding-top: 2px; margin-top: 0; }
   min-width: 17px;
   padding: 2px 5px;
   border-radius: 999px;
-  background: var(--accent);
+  /* White on the bright accent is 3.6:1; this deeper red is 5.2:1 in both themes. */
+  background: #d91427;
   color: #fff;
   font-family: var(--font-mono);
   font-size: 9.5px;
@@ -1875,7 +1886,7 @@ body.compact .card-foot { border-top: 0; padding-top: 2px; margin-top: 0; }
 }
 .pill[aria-selected="true"] .pill-unread { background: var(--bg); color: var(--text); }
 
-.badge-new { right: 10px; bottom: 10px; color: #fff; background: var(--accent); }
+.badge-new { right: 10px; bottom: 10px; color: #fff; background: #d91427; }
 
 .health-badge {
   padding: 3px 7px;
